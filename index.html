@@ -1,3 +1,879 @@
+<!-- 
+  ALMA-CONNECT: Single-file prototype for "Digital Platform for Centralized Alumni Data Management & Engagement"
+  Team: CODEWAVE
+  Tech: Pure HTML + CSS + JS (no frameworks, no external JS/CSS) — Google Fonts allowed.
+
+  How to customize for your institution:
+  - Replace logo: search for "<!-- Replace with your logo -->" and update the SVG or add an <img>.
+  - Colors: edit CSS variables under :root (primary, accent, grays).
+  - Mock Data: scroll to the JS section labeled "MOCK DATA" and update the alumni/events arrays.
+  - Links: update social links in the footer and LinkedIn/GitHub placeholders in alumni records.
+  - Assets: keep images as lightweight SVGs for offline demo. Avoid large base64 images.
+
+  Presentation tips:
+  - Mobile-first: Resize the viewport to show responsive layout.
+  - Live demo interactions: Search alumni, open profiles, RSVP to events, submit mentorship form, try Join/Sign in, Donate modal, contact form.
+  - All actions are client-side; no network calls.
+
+  Example snippet (for judges):
+  <Hero>
+    Centralized Alumni Data Management & Engagement
+  </Hero>
+  <AlumniCard>
+    <div class="alumni-card">
+      <div class="avatar" aria-hidden="true"></div>
+      <div>
+        <strong>Ananya Sharma</strong>
+        <div class="muted">B.Tech 2018 · Product Manager at Innotech</div>
+        <div class="icons">
+          <!-- Inline LinkedIn SVG icon -->
+          <a href="#" aria-label="LinkedIn (opens in new tab)" target="_blank" rel="noopener">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.24 8.98h4.52V24H.24zM8.98 8.98h4.33v2.05h.06c.6-1.13 2.06-2.33 4.24-2.33 4.53 0 5.37 2.98 5.37 6.86V24h-4.52v-6.69c0-1.59-.03-3.63-2.21-3.63-2.21 0-2.55 1.73-2.55 3.52V24H8.98z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </AlumniCard>
+  <Footer>
+    CODEWAVE — LinkedIn · GitHub · Twitter
+  </Footer>
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ALMA-CONNECT — Centralized Alumni Data & Engagement | CODEWAVE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0F62FE;
+      --accent: #06B6D4;
+      --bg: #0b0d12;
+      --card: #121621;
+      --surface: #0f1320;
+      --muted: #9aa4b2;
+      --text: #e5e7eb;
+      --white: #ffffff;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --shadow: 0 10px 30px rgba(0,0,0,0.35);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --spacing: 16px;
+      --spacing-lg: 24px;
+      --spacing-xl: 40px;
+      --maxw: 1200px;
+      --focus: 0 0 0 3px rgba(15,98,254,0.45), 0 0 0 6px rgba(15,98,254,0.18);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(15,98,254,0.28), transparent 60%),
+                  radial-gradient(1000px 500px at 100% 10%, rgba(6,182,212,0.20), transparent 60%),
+                  var(--bg);
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    button { font: inherit; }
+
+    /* Utilities */
+    .container { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 var(--spacing); }
+    .grid { display: grid; gap: var(--spacing); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: 1fr; }
+    @media (min-width: 720px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 980px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--spacing-lg);
+      backdrop-filter: blur(8px);
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 14px 40px rgba(0,0,0,0.45); border-color: rgba(255,255,255,0.16); }
+
+    .section { padding: var(--spacing-xl) 0; }
+    .section h2 { font-family: Poppins, Inter, sans-serif; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 10px; }
+    .muted { color: var(--muted); font-size: 0.95rem; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 12px; border: 1px solid transparent; cursor: pointer; transition: background .2s ease, transform .1s ease, box-shadow .2s ease; }
+    .btn:focus-visible { outline: none; box-shadow: var(--focus); }
+    .btn-primary { background: linear-gradient(180deg, var(--primary), #0b4fe0); color: var(--white); }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-secondary { background: rgba(255,255,255,0.06); color: var(--white); border-color: rgba(255,255,255,0.16); }
+    .btn-secondary:hover { background: rgba(255,255,255,0.10); }
+    .btn-ghost { background: transparent; color: var(--text); border-color: rgba(255,255,255,0.12); }
+    .btn-success { background: var(--success); color: #062019; }
+    .btn-danger { background: var(--danger); color: #230808; }
+
+    /* Header/Nav */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11,13,18,0.7);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--white); letter-spacing: 0.02em; }
+    .logo-box { width: 28px; height: 28px; border-radius: 6px; background: linear-gradient(145deg, var(--primary), var(--accent)); display: inline-block; }
+    .brand-text { font-family: Poppins, Inter, sans-serif; font-weight: 800; }
+
+    .nav-links { display: none; gap: 18px; align-items: center; }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta { display: none; gap: 10px; align-items: center; }
+    .hamburger { display: inline-flex; flex-direction: column; gap: 4px; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); cursor: pointer; }
+    .hamburger span { width: 18px; height: 2px; background: var(--white); border-radius: 2px; }
+    @media (min-width: 980px) { .nav-links { display: flex; } .nav-cta { display: flex; } .hamburger { display: none; } }
+
+    .mobile-menu { display: none; padding: 10px 0 16px; }
+    .mobile-menu.open { display: block; }
+    .mobile-menu a { display: block; padding: 10px; border-radius: 10px; color: var(--muted); }
+    .mobile-menu a:hover { background: rgba(255,255,255,0.06); color: var(--white); }
+
+    /* Hero */
+    .hero { padding: 60px 0 30px; }
+    .hero-title { font-family: Poppins, Inter, sans-serif; font-weight: 800; font-size: clamp(28px, 6vw, 46px); letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 10px; }
+    .hero-sub { color: var(--muted); font-size: clamp(14px, 2.8vw, 18px); max-width: 780px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+    .hero-visual { margin-top: 26px; }
+    .hero-illustration { width: 100%; height: 220px; border-radius: var(--radius); background: linear-gradient(180deg, rgba(15,98,254,0.15), rgba(6,182,212,0.12)); border: 1px solid rgba(255,255,255,0.10); display: grid; place-items: center; position: relative; overflow: hidden; }
+    .hero-illustration svg { opacity: 0.9; }
+
+    /* Forms */
+    .input, .select, .textarea { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.04); color: var(--text); }
+    .input:focus-visible, .select:focus-visible, .textarea:focus-visible { outline: none; box-shadow: var(--focus); }
+    .label { display: block; font-weight: 600; margin-bottom: 8px; color: var(--muted); }
+
+    /* Alumni directory */
+    .filters { display: grid; gap: 10px; grid-template-columns: 1fr; margin: 14px 0 18px; }
+    @media (min-width: 720px) { .filters { grid-template-columns: 1.6fr 1fr 1fr; } }
+    .alumni-card { display: grid; grid-template-columns: 56px 1fr; gap: 12px; padding: 12px; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.03); }
+    .avatar { width: 56px; height: 56px; border-radius: 12px; background: linear-gradient(145deg, rgba(15,98,254,0.45), rgba(6,182,212,0.35)); border: 1px solid rgba(255,255,255,0.20); display: grid; place-items: center; color: #0b2250; font-weight: 800; }
+    .alumni-meta { display: flex; gap: 6px; flex-wrap: wrap; color: var(--muted); font-size: 0.9rem; }
+    .icons { display: flex; gap: 10px; color: var(--muted); }
+    .icons a { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }
+    .icons a:hover { color: var(--white); background: rgba(255,255,255,0.10); }
+
+    /* Events */
+    .event { display: grid; gap: 10px; padding: 14px; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.03); }
+
+    /* Mentorship */
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); font-size: 0.9rem; }
+
+    /* Admin dashboard */
+    .kpi { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.03); }
+    .chart { display: grid; align-items: end; grid-auto-flow: column; gap: 10px; height: 160px; padding: 10px; border-radius: var(--radius-sm); border: 1px dashed rgba(255,255,255,0.16); }
+    .bar { width: 28px; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, var(--accent), rgba(6,182,212,0.5)); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2); }
+
+    /* Progress */
+    .progress { width: 100%; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; border: 1px solid rgba(255,255,255,0.14); }
+    .progress > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width .5s ease; }
+
+    /* Modals */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 80; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: min(560px, 92vw); background: var(--card); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; box-shadow: var(--shadow); padding: 18px; }
+    .modal header { position: relative; background: transparent; border: none; padding: 0 0 10px; }
+    .modal-title { font-weight: 800; font-family: Poppins, Inter, sans-serif; margin: 0; }
+    .modal-close { position: absolute; right: 0; top: 0; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; }
+    .modal-body { margin-top: 6px; }
+
+    /* Toast */
+    .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 20px; background: #101826; border: 1px solid rgba(255,255,255,0.14); color: var(--text); border-radius: 12px; padding: 12px 16px; display: none; z-index: 90; box-shadow: var(--shadow); }
+    .toast.show { display: block; animation: fadeUp .2s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+    /* Footer */
+    footer { padding: 28px 0 40px; border-top: 1px solid rgba(255,255,255,0.08); background: rgba(11,13,18,0.5); backdrop-filter: blur(8px); }
+    .brand-large { font-family: Poppins, Inter, sans-serif; font-weight: 800; font-size: clamp(28px, 8vw, 50px); letter-spacing: -0.03em; }
+    .footer-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+    @media (min-width: 820px) { .footer-grid { grid-template-columns: 2fr 1fr 1fr; } }
+    .footer-links a { color: var(--muted); display: inline-block; margin-right: 12px; }
+    .footer-links a:hover { color: var(--white); }
+  </style>
+</head>
+<body>
+  <!-- Accessible toast for user feedback -->
+  <div id="toast" role="status" aria-live="polite" class="toast">Action completed</div>
+
+  <!-- Header / Navbar -->
+  <header>
+    <div class="container nav" aria-label="Primary navigation">
+      <a href="#home" class="brand" aria-label="ALMA-CONNECT home">
+        <!-- Replace with your logo -->
+        <span class="logo-box" aria-hidden="true"></span>
+        <span class="brand-text">ALMA-CONNECT</span>
+      </a>
+      <nav class="nav-links" aria-label="Main menu">
+        <a href="#home">Home</a>
+        <a href="#directory">Alumni Directory</a>
+        <a href="#events">Events</a>
+        <a href="#mentorship">Mentorship</a>
+        <a href="#donate">Donate</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="nav-cta">
+        <button class="btn btn-ghost" id="signInBtn" aria-haspopup="dialog" aria-controls="authModal">Sign In</button>
+        <button class="btn btn-primary" id="joinBtn" aria-haspopup="dialog" aria-controls="authModal">Join</button>
+      </div>
+      <button class="hamburger" id="hamburger" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div id="mobileMenu" class="container mobile-menu" role="menu">
+      <a href="#home" role="menuitem">Home</a>
+      <a href="#directory" role="menuitem">Alumni Directory</a>
+      <a href="#events" role="menuitem">Events</a>
+      <a href="#mentorship" role="menuitem">Mentorship</a>
+      <a href="#donate" role="menuitem">Donate</a>
+      <a href="#contact" role="menuitem">Contact</a>
+      <div style="margin-top:10px; display:flex; gap:8px;">
+        <button class="btn btn-ghost" id="signInBtnMobile" aria-haspopup="dialog" aria-controls="authModal">Sign In</button>
+        <button class="btn btn-primary" id="joinBtnMobile" aria-haspopup="dialog" aria-controls="authModal">Join</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <main id="home" class="hero container" tabindex="-1">
+    <h1 class="hero-title">Centralized Alumni Data Management & Engagement</h1>
+    <p class="hero-sub">Connect alumni, organize reunions, enable mentorship, and power donations — all in one secure platform designed for institutions.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="ctaJoin">Join the Network</button>
+      <button class="btn btn-secondary" id="ctaDemo">Watch Demo</button>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-illustration card" role="img" aria-label="Abstract illustration of connected alumni network">
+        <!-- Simple SVG illustration -->
+        <svg width="100%" height="100%" viewBox="0 0 600 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0F62FE" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#06B6D4" stop-opacity="0.9"/>
+            </linearGradient>
+          </defs>
+          <circle cx="80" cy="120" r="8" fill="url(#g1)"/>
+          <circle cx="200" cy="80" r="10" fill="url(#g1)"/>
+          <circle cx="320" cy="140" r="9" fill="url(#g1)"/>
+          <circle cx="460" cy="60" r="11" fill="url(#g1)"/>
+          <circle cx="540" cy="160" r="8" fill="url(#g1)"/>
+          <path d="M80 120 C140 60 260 100 320 140 S 420 80 460 60 S 520 120 540 160" stroke="url(#g1)" stroke-width="3" stroke-linecap="round" fill="none"/>
+        </svg>
+      </div>
+    </div>
+  </main>
+
+  <!-- Key Features -->
+  <section class="section container" id="features" aria-labelledby="features-title">
+    <h2 id="features-title">Key Features</h2>
+    <p class="muted">Tools to mobilize your alumni community.</p>
+    <div class="grid grid-4" style="margin-top:16px;">
+      <article class="card" aria-labelledby="f1">
+        <h3 id="f1">Alumni Directory</h3>
+        <p class="muted">Search by name, role, company, batch. Open profiles and connect.</p>
+        <div style="margin-top:10px;"><a href="#directory" class="btn btn-secondary">Explore Directory</a></div>
+      </article>
+      <article class="card" aria-labelledby="f2">
+        <h3 id="f2">Events & Reunions</h3>
+        <p class="muted">Discover upcoming meetups and reunions. RSVP instantly.</p>
+        <div style="margin-top:10px;"><a href="#events" class="btn btn-secondary">View Events</a></div>
+      </article>
+      <article class="card" aria-labelledby="f3">
+        <h3 id="f3">Mentorship Matching</h3>
+        <p class="muted">Find mentors aligned with your interests and aspirations.</p>
+        <div style="margin-top:10px;"><a href="#mentorship" class="btn btn-secondary">Get Matches</a></div>
+      </article>
+      <article class="card" aria-labelledby="f4" id="donate">
+        <h3 id="f4">Donations & Campaigns</h3>
+        <p class="muted">Support scholarships and labs. Track progress transparently.</p>
+        <div class="progress" aria-label="Campaign progress"><span id="campaignProgress" style="width: 36%"></span></div>
+        <div style="margin-top:10px;"><button class="btn btn-primary" id="donateBtn">Donate</button></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Alumni Directory -->
+  <section class="section container" id="directory" aria-labelledby="dir-title">
+    <h2 id="dir-title">Alumni Directory</h2>
+    <p class="muted">Search and filter alumni. Click a card to view profile.</p>
+    <div class="filters">
+      <div>
+        <label class="label" for="searchInput">Search (name, role, company)</label>
+        <input id="searchInput" class="input" type="search" placeholder="Start typing..." aria-label="Search alumni by name, role, or company" />
+      </div>
+      <div>
+        <label class="label" for="roleSelect">Role</label>
+        <select id="roleSelect" class="select" aria-label="Filter by role">
+          <option value="">Any role</option>
+        </select>
+      </div>
+      <div>
+        <label class="label" for="yearSelect">Batch/Year</label>
+        <select id="yearSelect" class="select" aria-label="Filter by batch year">
+          <option value="">Any year</option>
+        </select>
+      </div>
+    </div>
+    <div id="alumniGrid" class="grid grid-3"></div>
+  </section>
+
+  <!-- Events -->
+  <section class="section container" id="events" aria-labelledby="events-title">
+    <h2 id="events-title">Upcoming Events</h2>
+    <p class="muted">Register with one click. Your RSVP is saved for this session.</p>
+    <div id="eventsList" class="grid grid-2" style="margin-top: 10px;"></div>
+  </section>
+
+  <!-- Mentorship -->
+  <section class="section container" id="mentorship" aria-labelledby="mentor-title">
+    <h2 id="mentor-title">Mentorship Matching</h2>
+    <p class="muted">Select interests to get suggested mentors from our alumni network.</p>
+    <form id="mentorshipForm" class="card" aria-describedby="mentor-help">
+      <div id="mentor-help" class="muted" style="margin-bottom: 8px;">Choose 3–5 interests for best matches.</div>
+      <div id="interestList" class="grid grid-4" style="margin-bottom: 12px;"></div>
+      <button class="btn btn-primary" type="submit">Find Mentors</button>
+    </form>
+    <div id="mentorResults" class="grid grid-3" style="margin-top: 16px;"></div>
+  </section>
+
+  <!-- Admin Dashboard Preview -->
+  <section class="section container" id="admin" aria-labelledby="admin-title">
+    <h2 id="admin-title">Admin Snapshot</h2>
+    <p class="muted">A glance at engagement metrics for this year.</p>
+    <div class="grid grid-4" style="margin-top: 12px;">
+      <div class="kpi"><div class="pill" aria-hidden="true">👥</div><div><div><strong id="kpiAlumni">—</strong> Alumni registered</div></div></div>
+      <div class="kpi"><div class="pill" aria-hidden="true">📅</div><div><div><strong id="kpiEvents">—</strong> Events this year</div></div></div>
+      <div class="kpi"><div class="pill" aria-hidden="true">🤝</div><div><div><strong id="kpiMentors">—</strong> Mentorship matches</div></div></div>
+      <div class="kpi"><div class="pill" aria-hidden="true">💙</div><div><div><strong id="kpiDonations">—</strong> Donations supporters</div></div></div>
+    </div>
+    <div class="card" style="margin-top: 16px;">
+      <div class="muted" style="margin-bottom: 6px;">Engagement over months</div>
+      <div id="chart" class="chart" role="img" aria-label="Bar chart of engagement by month"></div>
+    </div>
+  </section>
+
+  <!-- Contact / Footer -->
+  <section class="section container" id="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">Contact Us</h2>
+    <p class="muted">Have questions? Send a message and we’ll get back to you.</p>
+    <form id="contactForm" class="grid grid-2 card" novalidate>
+      <div>
+        <label class="label" for="cName">Full Name</label>
+        <input id="cName" class="input" type="text" placeholder="Your name" required />
+      </div>
+      <div>
+        <label class="label" for="cEmail">Email</label>
+        <input id="cEmail" class="input" type="email" placeholder="you@example.com" required />
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <label class="label" for="cMessage">Message</label>
+        <textarea id="cMessage" class="textarea" rows="4" placeholder="Tell us how we can help" required></textarea>
+      </div>
+      <div style="grid-column: 1 / -1; display:flex; gap:10px; align-items:center; justify-content:space-between;">
+        <button class="btn btn-primary" type="submit">Send Message</button>
+        <span id="contactStatus" class="muted" aria-live="polite"></span>
+      </div>
+    </form>
+  </section>
+
+  <footer>
+    <div class="container footer-grid">
+      <div>
+        <div class="brand-large">CODEWAVE</div>
+        <p class="muted">Government of Punjab · Department of Higher Education</p>
+        <div class="pill" style="margin-top:8px;">Smart Education — Software</div>
+        <div class="pill" style="margin-top:8px;">Problem Statement: SIH25017</div>
+      </div>
+      <div>
+        <div style="font-weight:700; margin-bottom:6px;">Quick Links</div>
+        <div class="footer-links">
+          <a href="#home">Home</a>
+          <a href="#directory">Directory</a>
+          <a href="#events">Events</a>
+          <a href="#mentorship">Mentorship</a>
+          <a href="#donate">Donate</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:700; margin-bottom:6px;">Follow</div>
+        <div class="icons" aria-label="Social links">
+          <a href="#" aria-label="LinkedIn" target="_blank" rel="noopener">
+            <!-- LinkedIn SVG icon -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.24 8.98h4.52V24H.24zM8.98 8.98h4.33v2.05h.06c.6-1.13 2.06-2.33 4.24-2.33 4.53 0 5.37 2.98 5.37 6.86V24h-4.52v-6.69c0-1.59-.03-3.63-2.21-3.63-2.21 0-2.55 1.73-2.55 3.52V24H8.98z"/></svg>
+          </a>
+          <a href="#" aria-label="GitHub" target="_blank" rel="noopener">
+            <!-- GitHub SVG icon -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.99 5.24.99 11.5c0 4.86 3.15 8.98 7.52 10.43.55.1.75-.24.75-.54 0-.26-.01-.94-.01-1.84-3.06.67-3.71-1.31-3.71-1.31-.5-1.26-1.22-1.6-1.22-1.6-1-.69.08-.68.08-.68 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.58 1.2 3.21.92.1-.71.38-1.2.69-1.48-2.44-.28-5-1.22-5-5.43 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .92-.3 3.02 1.13a10.5 10.5 0 0 1 2.75-.37c.94 0 1.88.12 2.75.37 2.1-1.43 3.02-1.13 3.02-1.13.6 1.5.22 2.63.11 2.91.7.77 1.13 1.75 1.13 2.95 0 4.22-2.56 5.14-5 5.42.39.33.73.97.73 1.96 0 1.42-.01 2.56-.01 2.9 0 .3.2.65.75.54 4.36-1.45 7.52-5.57 7.52-10.43C23.01 5.24 18.27.5 12 .5z"/></svg>
+          </a>
+          <a href="#" aria-label="Twitter" target="_blank" rel="noopener">
+            <!-- Twitter-like SVG icon -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 3.5c-.8.36-1.67.6-2.57.71a4.43 4.43 0 0 0 1.95-2.45 8.89 8.89 0 0 1-2.81 1.08 4.43 4.43 0 0 0-7.56 4.04A12.56 12.56 0 0 1 2.21 2.56a4.43 4.43 0 0 0 1.37 5.91 4.38 4.38 0 0 1-2-.55v.06a4.43 4.43 0 0 0 3.56 4.34 4.47 4.47 0 0 1-2 .08 4.43 4.43 0 0 0 4.14 3.07A8.89 8.89 0 0 1 1 18.43a12.53 12.53 0 0 0 6.79 1.99c8.15 0 12.61-6.75 12.61-12.61 0-.19-.01-.37-.02-.56A9.01 9.01 0 0 0 23 3.5z"/></svg>
+          </a>
+        </div>
+        <p class="muted" style="margin-top:10px; font-size: 0.9rem;">© <span id="yearNow"></span> ALMA-CONNECT · All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Modal (Sign In / Join) -->
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-hidden="true">
+    <div class="modal">
+      <header>
+        <h3 id="authTitle" class="modal-title">Join the Network</h3>
+        <button class="modal-close" data-close-modal aria-label="Close dialog">✕</button>
+      </header>
+      <div class="modal-body">
+        <form id="authForm">
+          <div style="display:grid; gap:10px;">
+            <div>
+              <label class="label" for="authName">Full Name</label>
+              <input id="authName" class="input" type="text" placeholder="e.g., Rohan Gupta" required />
+            </div>
+            <div>
+              <label class="label" for="authEmail">Email</label>
+              <input id="authEmail" class="input" type="email" placeholder="you@college.edu" required />
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:12px;">
+            <button type="submit" class="btn btn-primary">Continue</button>
+            <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donate Modal -->
+  <div id="donateModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="donateTitle" aria-hidden="true">
+    <div class="modal">
+      <header>
+        <h3 id="donateTitle" class="modal-title">Support Scholarships</h3>
+        <button class="modal-close" data-close-modal aria-label="Close dialog">✕</button>
+      </header>
+      <div class="modal-body">
+        <p class="muted">This is a visual-only demo. Simulated payment progress below.</p>
+        <div class="progress" aria-label="Payment progress">
+          <span id="donateProgress" style="width: 0"></span>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:12px;">
+          <button class="btn btn-primary" id="startDonate">Start</button>
+          <button class="btn btn-secondary" data-close-modal>Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Demo Modal -->
+  <div id="demoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="demoTitle" aria-hidden="true">
+    <div class="modal">
+      <header>
+        <h3 id="demoTitle" class="modal-title">Product Demo</h3>
+        <button class="modal-close" data-close-modal aria-label="Close dialog">✕</button>
+      </header>
+      <div class="modal-body">
+        <p>In this demo, try the following:</p>
+        <ul>
+          <li>Search for "Ananya" in the directory.</li>
+          <li>RSVP to "Chandigarh Alumni Meetup".</li>
+          <li>Open a profile and click Connect.</li>
+          <li>Open Donate and run the progress bar.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileTitle" aria-hidden="true">
+    <div class="modal">
+      <header>
+        <h3 id="profileTitle" class="modal-title">Alumni Profile</h3>
+        <button class="modal-close" data-close-modal aria-label="Close dialog">✕</button>
+      </header>
+      <div class="modal-body" id="profileContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // MOCK DATA — update these arrays with real records later
+    // Alumni (20 entries) — Indian names with roles/companies and links
+    const alumni = [
+      { id: 1, name: "Ananya Sharma", year: 2018, role: "Product Manager", company: "Innotech", location: "Bengaluru", interests: ["Product", "UX", "Startups"], linkedin: "#", github: "#" },
+      { id: 2, name: "Rohan Gupta", year: 2016, role: "Software Engineer", company: "TCS", location: "Pune", interests: ["Backend", "Cloud", "Open Source"], linkedin: "#", github: "#" },
+      { id: 3, name: "Priya Singh", year: 2019, role: "Data Scientist", company: "Flipkart", location: "Bengaluru", interests: ["Data", "AI", "Research"], linkedin: "#", github: "#" },
+      { id: 4, name: "Arjun Mehta", year: 2015, role: "DevOps Engineer", company: "Infosys", location: "Hyderabad", interests: ["DevOps", "Kubernetes", "SRE"], linkedin: "#", github: "#" },
+      { id: 5, name: "Isha Patel", year: 2020, role: "UX Designer", company: "Zomato", location: "Gurugram", interests: ["UX", "Research", "Accessibility"], linkedin: "#", github: "#" },
+      { id: 6, name: "Aman Verma", year: 2017, role: "AI Engineer", company: "Reliance Jio", location: "Mumbai", interests: ["AI", "ML Ops", "Edge"], linkedin: "#", github: "#" },
+      { id: 7, name: "Neha Kulkarni", year: 2014, role: "HR Lead", company: "Wipro", location: "Pune", interests: ["People", "Hiring", "Culture"], linkedin: "#", github: "#" },
+      { id: 8, name: "Siddharth Rao", year: 2013, role: "CTO", company: "FinEdge", location: "Mumbai", interests: ["Architecture", "Security", "FinTech"], linkedin: "#", github: "#" },
+      { id: 9, name: "Kavya Nair", year: 2021, role: "Frontend Engineer", company: "Swiggy", location: "Bengaluru", interests: ["Frontend", "Design Systems", "Performance"], linkedin: "#", github: "#" },
+      { id: 10, name: "Varun Malhotra", year: 2012, role: "Engineering Manager", company: "Amazon", location: "Hyderabad", interests: ["Leadership", "Scaling", "Hiring"], linkedin: "#", github: "#" },
+      { id: 11, name: "Meera Iyer", year: 2017, role: "Data Analyst", company: "Paytm", location: "Noida", interests: ["Analytics", "BI", "Visualization"], linkedin: "#", github: "#" },
+      { id: 12, name: "Karan Bhatia", year: 2015, role: "Full Stack Developer", company: "Byju's", location: "Bengaluru", interests: ["Fullstack", "APIs", "EdTech"], linkedin: "#", github: "#" },
+      { id: 13, name: "Shruti Desai", year: 2018, role: "Marketing Strategist", company: "Freshworks", location: "Chennai", interests: ["Marketing", "Growth", "Brand"], linkedin: "#", github: "#" },
+      { id: 14, name: "Rahul Choudhary", year: 2011, role: "Solutions Architect", company: "Microsoft", location: "Gurugram", interests: ["Architecture", "Cloud", "Security"], linkedin: "#", github: "#" },
+      { id: 15, name: "Nikita Jain", year: 2019, role: "QA Engineer", company: "Zoho", location: "Chennai", interests: ["Testing", "Automation", "Quality"], linkedin: "#", github: "#" },
+      { id: 16, name: "Harsh Vardhan", year: 2016, role: "Blockchain Developer", company: "Polygon", location: "Remote", interests: ["Blockchain", "Web3", "Security"], linkedin: "#", github: "#" },
+      { id: 17, name: "Aditi Kapoor", year: 2022, role: "Community Manager", company: "Unacademy", location: "Bengaluru", interests: ["Community", "Events", "Content"], linkedin: "#", github: "#" },
+      { id: 18, name: "Manish Reddy", year: 2013, role: "Data Engineer", company: "PhonePe", location: "Bengaluru", interests: ["Data", "Pipelines", "Cloud"], linkedin: "#", github: "#" },
+      { id: 19, name: "Pooja Mishra", year: 2010, role: "Product Designer", company: "Ola", location: "Bengaluru", interests: ["Design", "UX", "Accessibility"], linkedin: "#", github: "#" },
+      { id: 20, name: "Ritwik Banerjee", year: 2014, role: "AI Researcher", company: "Google Research", location: "Bengaluru", interests: ["AI", "Research", "NLP"], linkedin: "#", github: "#" },
+    ];
+
+    // Events (5 entries)
+    const events = [
+      { id: 1, title: "Chandigarh Alumni Meetup", date: "2025-10-15", location: "Chandigarh", desc: "Evening networking and campus updates.", registered: false },
+      { id: 2, title: "Bengaluru Tech Reunion", date: "2025-11-03", location: "Bengaluru", desc: "Talks from alumni in product and AI.", registered: false },
+      { id: 3, title: "Delhi NCR Career Fair", date: "2025-12-10", location: "Gurugram", desc: "Hiring partners and alumni mentors.", registered: false },
+      { id: 4, title: "Hyderabad Startup Roundtable", date: "2025-11-22", location: "Hyderabad", desc: "Founders share journeys and lessons.", registered: false },
+      { id: 5, title: "Pune Family Picnic", date: "2025-12-28", location: "Pune", desc: "Relaxed get-together with activities.", registered: false },
+    ];
+
+    // Interests universe for mentorship
+    const interestsUniverse = ["AI", "Data", "Frontend", "Backend", "Cloud", "DevOps", "Security", "UX", "Marketing", "Leadership", "Startups", "Blockchain"];
+
+    // STATE
+    const state = {
+      rsvp: new Map(),
+      selectedInterests: new Set(),
+      donateInterval: null,
+      lastFocusedTrigger: null
+    };
+
+    // UTILITIES
+    const $ = (sel, ctx=document) => ctx.querySelector(sel);
+    const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+    const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(()=> t.classList.remove('show'), 1800); };
+    const openModal = (id, titleOverride) => {
+      const el = $(id);
+      if (!el) return;
+      el.classList.add('open');
+      el.setAttribute('aria-hidden', 'false');
+      const h = el.querySelector('.modal-title');
+      if (titleOverride) h.textContent = titleOverride;
+      // Focus first input or close button
+      const focusable = el.querySelector('input, button, [href], select, textarea, [tabindex]:not([tabindex="-1"])');
+      (focusable || el).focus();
+    };
+    const closeModal = (backdrop) => {
+      backdrop.classList.remove('open');
+      backdrop.setAttribute('aria-hidden', 'true');
+      if (state.lastFocusedTrigger) { state.lastFocusedTrigger.focus(); state.lastFocusedTrigger = null; }
+    };
+
+    // NAV
+    const hamburger = $('#hamburger');
+    const mobileMenu = $('#mobileMenu');
+    hamburger.addEventListener('click', () => {
+      const open = mobileMenu.classList.toggle('open');
+      hamburger.setAttribute('aria-expanded', String(open));
+    });
+
+    // CTA/Modals
+    const authModal = $('#authModal');
+    const donateModal = $('#donateModal');
+    const demoModal = $('#demoModal');
+    const profileModal = $('#profileModal');
+
+    const attachOpen = (btn, modal, title) => {
+      if (!btn) return;
+      btn.addEventListener('click', (e) => { state.lastFocusedTrigger = e.currentTarget; openModal(modal, title); });
+    };
+    attachOpen($('#signInBtn'), '#authModal', 'Sign In');
+    attachOpen($('#joinBtn'), '#authModal', 'Join the Network');
+    attachOpen($('#signInBtnMobile'), '#authModal', 'Sign In');
+    attachOpen($('#joinBtnMobile'), '#authModal', 'Join the Network');
+    attachOpen($('#ctaJoin'), '#authModal', 'Join the Network');
+    attachOpen($('#donateBtn'), '#donateModal');
+    attachOpen($('#ctaDemo'), '#demoModal');
+
+    $$('[data-close-modal]').forEach(btn => btn.addEventListener('click', (e) => closeModal(e.currentTarget.closest('.modal-backdrop'))));
+    $$('#authModal, #donateModal, #demoModal, #profileModal').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(backdrop); });
+    });
+
+    // Auth form (mock validation)
+    $('#authForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('#authName').value.trim();
+      const email = $('#authEmail').value.trim();
+      if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        toast('Please enter a valid name and email');
+        return;
+      }
+      toast('Welcome, ' + name + '!');
+      closeModal(authModal);
+    });
+
+    // Donate modal progress (visual only)
+    $('#startDonate').addEventListener('click', () => {
+      const bar = $('#donateProgress');
+      let p = 0;
+      if (state.donateInterval) clearInterval(state.donateInterval);
+      state.donateInterval = setInterval(() => {
+        p = Math.min(100, p + 8 + Math.round(Math.random()*6));
+        bar.style.width = p + '%';
+        if (p >= 100) { clearInterval(state.donateInterval); toast('Thank you for your support!'); closeModal(donateModal); }
+      }, 250);
+    });
+
+    // Directory rendering
+    const alumniGrid = $('#alumniGrid');
+    const roleSelect = $('#roleSelect');
+    const yearSelect = $('#yearSelect');
+    const searchInput = $('#searchInput');
+
+    function populateFilters() {
+      const roles = Array.from(new Set(alumni.map(a => a.role))).sort();
+      roles.forEach(r => { const opt = document.createElement('option'); opt.value = r; opt.textContent = r; roleSelect.appendChild(opt); });
+      const years = Array.from(new Set(alumni.map(a => a.year))).sort((a,b)=>b-a);
+      years.forEach(y => { const opt = document.createElement('option'); opt.value = y; opt.textContent = y; yearSelect.appendChild(opt); });
+    }
+
+    function matchesQuery(a, q) {
+      if (!q) return true;
+      const s = q.toLowerCase();
+      return a.name.toLowerCase().includes(s) || a.role.toLowerCase().includes(s) || a.company.toLowerCase().includes(s);
+    }
+
+    function renderAlumni() {
+      const q = searchInput.value.trim();
+      const role = roleSelect.value;
+      const year = yearSelect.value;
+      const filtered = alumni.filter(a => matchesQuery(a, q) && (!role || a.role === role) && (!year || String(a.year) === String(year)));
+      alumniGrid.innerHTML = '';
+      if (!filtered.length) { alumniGrid.innerHTML = '<div class="muted">No results found.</div>'; return; }
+      filtered.forEach(a => {
+        const card = document.createElement('article');
+        card.className = 'alumni-card card';
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', a.name + ' profile');
+        card.innerHTML = `
+          <div class="avatar" aria-hidden="true">${a.name.split(' ').map(s=>s[0]).join('').slice(0,2)}</div>
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <div>
+                <div style="font-weight:700;">${a.name}</div>
+                <div class="alumni-meta">${a.role} · ${a.company} · B.Tech ${a.year}</div>
+              </div>
+              <button class="btn btn-secondary" data-view="${a.id}">View profile</button>
+            </div>
+            <div class="icons" style="margin-top:8px;">
+              <a href="${a.linkedin}" target="_blank" rel="noopener" aria-label="Open LinkedIn in new tab">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.24 8.98h4.52V24H.24zM8.98 8.98h4.33v2.05h.06c.6-1.13 2.06-2.33 4.24-2.33 4.53 0 5.37 2.98 5.37 6.86V24h-4.52v-6.69c0-1.59-.03-3.63-2.21-3.63-2.21 0-2.55 1.73-2.55 3.52V24H8.98z"/></svg>
+              </a>
+              <a href="${a.github}" target="_blank" rel="noopener" aria-label="Open GitHub in new tab">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.99 5.24.99 11.5c0 4.86 3.15 8.98 7.52 10.43.55.1.75-.24.75-.54 0-.26-.01-.94-.01-1.84-3.06.67-3.71-1.31-3.71-1.31-.5-1.26-1.22-1.6-1.22-1.6-1-.69.08-.68.08-.68 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.58 1.2 3.21.92.1-.71.38-1.2.69-1.48-2.44-.28-5-1.22-5-5.43 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .92-.3 3.02 1.13a10.5 10.5 0 0 1 2.75-.37c.94 0 1.88.12 2.75.37 2.1-1.43 3.02-1.13 3.02-1.13.6 1.5.22 2.63.11 2.91.7.77 1.13 1.75 1.13 2.95 0 4.22-2.56 5.14-5 5.42.39.33.73.97.73 1.96 0 1.42-.01 2.56-.01 2.9 0 .3.2.65.75.54 4.36-1.45 7.52-5.57 7.52-10.43C23.01 5.24 18.27.5 12 .5z"/></svg>
+              </a>
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-view]');
+          if (btn || e.target === card) openProfile(a);
+        });
+        alumniGrid.appendChild(card);
+      });
+    }
+
+    function openProfile(a) {
+      const content = $('#profileContent');
+      content.innerHTML = `
+        <div class="alumni-card" style="background:transparent; border:none; padding:0;">
+          <div class="avatar" aria-hidden="true">${a.name.split(' ').map(s=>s[0]).join('').slice(0,2)}</div>
+          <div>
+            <div style="font-weight:800; font-size:1.2rem;">${a.name}</div>
+            <div class="alumni-meta">${a.role} · ${a.company} · ${a.location} · Batch ${a.year}</div>
+            <div style="margin-top:8px;">
+              ${a.interests.map(i => `<span class="pill">${i}</span>`).join(' ')}
+            </div>
+            <div class="icons" style="margin-top:10px;">
+              <a href="${a.linkedin}" target="_blank" rel="noopener" aria-label="Open LinkedIn in new tab">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.24 8.98h4.52V24H.24zM8.98 8.98h4.33v2.05h.06c.6-1.13 2.06-2.33 4.24-2.33 4.53 0 5.37 2.98 5.37 6.86V24h-4.52v-6.69c0-1.59-.03-3.63-2.21-3.63-2.21 0-2.55 1.73-2.55 3.52V24H8.98z"/></svg>
+              </a>
+              <a href="${a.github}" target="_blank" rel="noopener" aria-label="Open GitHub in new tab">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.99 5.24.99 11.5c0 4.86 3.15 8.98 7.52 10.43.55.1.75-.24.75-.54 0-.26-.01-.94-.01-1.84-3.06.67-3.71-1.31-3.71-1.31-.5-1.26-1.22-1.6-1.22-1.6-1-.69.08-.68.08-.68 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.58 1.2 3.21.92.1-.71.38-1.2.69-1.48-2.44-.28-5-1.22-5-5.43 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .92-.3 3.02 1.13a10.5 10.5 0 0 1 2.75-.37c.94 0 1.88.12 2.75.37 2.1-1.43 3.02-1.13 3.02-1.13.6 1.5.22 2.63.11 2.91.7.77 1.13 1.75 1.13 2.95 0 4.22-2.56 5.14-5 5.42.39.33.73.97.73 1.96 0 1.42-.01 2.56-.01 2.9 0 .3.2.65.75.54 4.36-1.45 7.52-5.57 7.52-10.43C23.01 5.24 18.27.5 12 .5z"/></svg>
+              </a>
+            </div>
+            <div style="margin-top:12px; display:flex; gap:10px;">
+              <button class="btn btn-primary" id="connectBtn">Connect</button>
+              <button class="btn btn-secondary" data-close-modal>Close</button>
+            </div>
+          </div>
+        </div>`;
+      $('#connectBtn').addEventListener('click', () => { toast('Connection request sent'); closeModal(profileModal); });
+      openModal('#profileModal');
+    }
+
+    // Events rendering
+    const eventsList = $('#eventsList');
+    function renderEvents() {
+      eventsList.innerHTML = '';
+      events.forEach(evt => {
+        const item = document.createElement('article');
+        item.className = 'event card';
+        const d = new Date(evt.date);
+        const dateStr = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        const registered = state.rsvp.get(evt.id) || evt.registered;
+        item.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="font-weight:700; font-size:1.1rem;">${evt.title}</div>
+              <div class="muted">${dateStr} · ${evt.location}</div>
+            </div>
+            <button class="btn ${registered ? 'btn-success' : 'btn-primary'}" data-rsvp="${evt.id}">${registered ? 'Registered' : 'RSVP'}</button>
+          </div>
+          <div class="muted">${evt.desc}</div>
+        `;
+        item.querySelector('[data-rsvp]').addEventListener('click', (e) => {
+          const curr = !!state.rsvp.get(evt.id);
+          state.rsvp.set(evt.id, !curr);
+          renderEvents();
+          toast(!curr ? 'Registered for ' + evt.title : 'Registration canceled');
+        });
+        eventsList.appendChild(item);
+      });
+    }
+
+    // Mentorship
+    const interestList = $('#interestList');
+    function renderInterestPills() {
+      interestsUniverse.forEach(i => {
+        const id = 'interest-' + i.toLowerCase();
+        const wrap = document.createElement('label');
+        wrap.className = 'pill';
+        wrap.setAttribute('for', id);
+        wrap.innerHTML = `<input type="checkbox" id="${id}" value="${i}" style="accent-color: var(--primary);"/> ${i}`;
+        const input = wrap.querySelector('input');
+        input.addEventListener('change', (e) => {
+          if (e.target.checked) state.selectedInterests.add(i); else state.selectedInterests.delete(i);
+        });
+        interestList.appendChild(wrap);
+      });
+    }
+
+    $('#mentorshipForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const selected = Array.from(state.selectedInterests);
+      const out = $('#mentorResults');
+      out.innerHTML = '';
+      if (!selected.length) { out.innerHTML = '<div class="muted">Select interests to see suggestions.</div>'; return; }
+      const scores = alumni.map(a => {
+        const overlap = a.interests.filter(i => state.selectedInterests.has(i)).length;
+        const pct = Math.round(overlap / Math.max(1, selected.length) * 100);
+        return { a, pct };
+      }).sort((x,y) => y.pct - x.pct).slice(0,3);
+      scores.forEach(({a, pct}) => {
+        const card = document.createElement('div');
+        card.className = 'alumni-card card';
+        card.innerHTML = `
+          <div class="avatar" aria-hidden="true">${a.name.split(' ').map(s=>s[0]).join('').slice(0,2)}</div>
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <div style="font-weight:700;">${a.name}</div>
+              <div class="pill" aria-label="Match percentage">${pct}% match</div>
+            </div>
+            <div class="alumni-meta">${a.role} · ${a.company} · ${a.location}</div>
+            <div style="margin-top:8px;">${a.interests.map(i => `<span class='pill'>${i}</span>`).join(' ')}</div>
+            <div style="margin-top:10px;">
+              <button class="btn btn-secondary" data-connect="${a.id}">Request mentorship</button>
+            </div>
+          </div>`;
+        card.querySelector('[data-connect]').addEventListener('click', () => toast('Mentorship request sent to ' + a.name));
+        out.appendChild(card);
+      });
+    });
+
+    // Admin KPIs and chart
+    function initKPIs() {
+      $('#kpiAlumni').textContent = alumni.length;
+      $('#kpiEvents').textContent = events.length;
+      $('#kpiMentors').textContent = 42; // mock
+      $('#kpiDonations').textContent = 128; // mock
+    }
+    function renderChart() {
+      const chart = $('#chart');
+      chart.innerHTML = '';
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const values = months.map(() => 30 + Math.floor(Math.random()*70));
+      values.forEach((v, i) => {
+        const wrap = document.createElement('div');
+        wrap.style.display = 'grid';
+        wrap.style.gridTemplateRows = '1fr auto';
+        wrap.style.justifyItems = 'center';
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        bar.style.height = v + 'px';
+        const label = document.createElement('div');
+        label.className = 'muted';
+        label.style.fontSize = '0.75rem';
+        label.textContent = months[i];
+        wrap.appendChild(bar); wrap.appendChild(label);
+        chart.appendChild(wrap);
+      });
+    }
+
+    // Contact form validation
+    $('#contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('#cName').value.trim();
+      const email = $('#cEmail').value.trim();
+      const msg = $('#cMessage').value.trim();
+      if (name.length < 2) { toast('Please enter your full name'); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Please enter a valid email'); return; }
+      if (msg.length < 10) { toast('Message should be at least 10 characters'); return; }
+      $('#contactStatus').textContent = 'Thanks! We will respond within 2 business days.';
+      toast('Message sent');
+      e.target.reset();
+    });
+
+    // Init
+    function init() {
+      $('#yearNow').textContent = new Date().getFullYear();
+      populateFilters();
+      renderAlumni();
+      renderEvents();
+      renderInterestPills();
+      initKPIs();
+      renderChart();
+
+      // Live filter
+      ;['input','change'].forEach(evt => {
+        searchInput.addEventListener(evt, renderAlumni);
+        roleSelect.addEventListener(evt, renderAlumni);
+        yearSelect.addEventListener(evt, renderAlumni);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+
+  <!-- Notes for maintainers/judges:
+    - Replace mock data in the JS arrays above (alumni, events).
+    - Update the social links in the footer and LinkedIn/GitHub per alumni.
+    - For branding, change :root colors and the logo-box.
+    - To export: simply save this file as index.html and open in any modern browser.
+    - Accessibility: Semantic elements, aria labels, focus styles are included; keep alt text descriptive for any new images you add.
+  -->
+</body>
+</html>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
